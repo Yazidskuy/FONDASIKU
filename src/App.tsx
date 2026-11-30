@@ -5,18 +5,26 @@ import { HomeScreen } from './components/HomeScreen'
 import { LoadingScreen } from './components/LoadingScreen'
 import { ProfileScreen } from './components/ProfileScreen'
 import { TabPlaceholder } from './components/TabPlaceholder'
+import { WalletScreen } from './components/WalletScreen'
 import type { ProfilKeuangan } from './types/finance'
+import type { Dompet } from './types/wallet'
 import { loadProfilKeuangan, saveProfilKeuangan } from './utils/storage'
+import { loadWallets, saveWallets } from './utils/walletStorage'
 
 export function App() {
   const [isLoading, setIsLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<NavTabId>('beranda')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [profil, setProfil] = useState<ProfilKeuangan>(() => loadProfilKeuangan())
+  const [wallets, setWallets] = useState<Dompet[]>(() => loadWallets())
 
   useEffect(() => {
     saveProfilKeuangan(profil)
   }, [profil])
+
+  useEffect(() => {
+    saveWallets(wallets)
+  }, [wallets])
 
   const handleLoadingDone = useCallback(() => {
     setIsLoading(false)
@@ -45,6 +53,12 @@ export function App() {
             <ProfileScreen
               profil={profil}
               onUpdateProfil={setProfil}
+              onShowNotice={showNotice}
+            />
+          ) : activeTab === 'dompet' ? (
+            <WalletScreen
+              wallets={wallets}
+              onUpdateWallets={setWallets}
               onShowNotice={showNotice}
             />
           ) : (

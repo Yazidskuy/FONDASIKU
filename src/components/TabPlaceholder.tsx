@@ -3,21 +3,17 @@ import type { NavTabId } from './BottomNav'
 import { BrickButton, BrickCard } from './lego/LegoPrimitives'
 
 interface TabPlaceholderProps {
-  tab: Exclude<NavTabId, 'beranda' | 'profil'>
+  tab: Exclude<NavTabId, 'beranda' | 'profil' | 'dompet'>
   onBackHome: () => void
 }
 
 const TAB_COPY: Record<
-  Exclude<NavTabId, 'beranda' | 'profil'>,
+  Exclude<NavTabId, 'beranda' | 'profil' | 'dompet'>,
   { title: string; subtitle: string }
 > = {
   kewajiban: {
     title: 'Modul Kewajiban & Tabungan',
     subtitle: 'Kerangka tab sudah siap di bottom-nav. Logika cicilan, tenor, dan tabungan akan dibangun di tahap berikutnya.',
-  },
-  dompet: {
-    title: 'Modul Multi Dompet',
-    subtitle: 'Kerangka tab sudah siap di bottom-nav. Manajemen akun bank/e-wallet dan rollover akan dibangun di tahap berikutnya.',
   },
   riwayat: {
     title: 'Modul Riwayat & Ekspor',

@@ -1,6 +1,6 @@
 # STATE SNAPSHOT — FONDASIKU
 
-- **Versi Proyek**: `1.6.0` (**Versi 1.6** — Fase 6: Riwayat Mutasi & Pencatatan)
+- **Versi Proyek**: `1.7.0` (**Versi 1.7** — Fase 7: Chat UI & Gemini API Integration) (**Versi 1.6** — Fase 6: Riwayat Mutasi & Pencatatan)
 - **Tanggal Update**: `2026-11-30`
 - **Lokasi Proyek**: `D:\Projects\FONDASIKU`
 - **Repository GitHub**: `https://github.com/Yazidskuy/FONDASIKU` (`branch: main`)

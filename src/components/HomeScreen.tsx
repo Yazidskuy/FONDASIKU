@@ -102,11 +102,26 @@ export function HomeScreen({ onReplayIntro, onShowNotice }: HomeScreenProps) {
     }
     triggerJojoReaction(
       `Diterima: "${trimmed}". Fitur obrolan cerdas Jojo belum diaktifkan di tahap kerangka UI ini ya!`,
-    )
+    </>)
     setDraftChat('')
   }
 
-  return (
+  return (<>
+      {/* Chat messages */}
+      <div className="space-y-2 mb-3 max-h-48 overflow-y-auto">
+        {messages.map((msg, idx) => (
+          <div key={idx} className={msg.role === 'jojo' ? 'text-left' : 'text-right'}>
+            <BrickCard
+              tone={msg.role === 'jojo' ? 'surface' : 'primary'}
+              studs={1}
+              className="p-2 text-[13px]"
+            >
+              <p className="text-[var(--text-strong)]">{msg.content}</p>
+            </BrickCard>
+          </div>
+        </>))}
+      </div>
+
     <div className="space-y-4">
       {/* ================================================================
           1. HEADER IDENTITAS USER + AVATAR JOJO-STYLE
@@ -331,5 +346,5 @@ export function HomeScreen({ onReplayIntro, onShowNotice }: HomeScreenProps) {
         </div>
       </section>
     </div>
-  )
+  </>)
 }

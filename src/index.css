@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   FONDASIKU — DESIGN SYSTEM "LEGO" (BEKU / FROZEN TOKENS)
+   ========================================================================== */
+:root {
+  --bg-baseplate: #EEF1F5;
+  --surface: #FFFFFF;
+  --surface-2: #F7F9FC;
+  --brick-red: #C8102E;
+  --brick-yellow: #FFC72C;
+  --brick-blue: #0B5FA5;
+  --brick-green: #2E7D32;
+  --brick-orange: #E8710A;
+  --brick-danger: #B3261E;
+  --text-strong: #16191D;
+  --text-muted: #5B6572;
+  --border: #D7DDE5;
+
+  --radius-kartu: 16px;
+  --radius-tombol: 12px;
+  --radius-stud: 50%;
+
+  --shadow-brick: 0 2px 0 rgba(0, 0, 0, 0.1), 0 8px 20px rgba(16, 24, 40, 0.08);
+  --shadow-brick-press: 0 1px 0 rgba(0, 0, 0, 0.14), 0 3px 8px rgba(16, 24, 40, 0.06);
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-baseplate);
+    color: var(--text-strong);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+}
+
+/* Baseplate pola stud halus */
+.lego-baseplate-bg {
+  background-color: var(--bg-baseplate);
+  background-image:
+    radial-gradient(circle at 12px 12px, rgba(255, 255, 255, 0.85) 3.8px, transparent 4.3px),
+    radial-gradient(circle at 12px 13.5px, rgba(16, 24, 40, 0.065) 4.2px, transparent 4.8px);
+  background-size: 24px 24px;
+}
+
+/* Permukaan kartu & blok LEGO */
+.lego-card {
+  position: relative;
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--shadow-brick);
+  overflow: hidden;
+}
+
+/* Gloss: overlay gradient putih 12% di 30% atas permukaan */
+.lego-gloss {
+  position: relative;
+  overflow: hidden;
+}
+
+.lego-gloss::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  height: 30%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Snap physics: tekan 90ms scale(.97) -> balik */
+.lego-snap {
+  transition:
+    transform 90ms var(--ease-snap),
+    box-shadow 90ms var(--ease-snap),
+    filter 120ms ease;
+}
+
+.lego-snap:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: var(--shadow-brick-press);
+}
+
+/* Stud bulat timbul (10-12px) */
+.lego-stud {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-stud);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1.5px 1.5px rgba(0, 0, 0, 0.16),
+    0 1.5px 2px rgba(0, 0, 0, 0.1);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   ANIMASI LOADING SCREEN LEGO
+   ========================================================================== */
+@keyframes brickDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.02);
+  }
+  85% {
+    transform: translateY(-1.5px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes studPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmerBrick {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-brick-drop-1 {
+  animation: brickDrop 480ms var(--ease-snap) 120ms both;
+}
+
+.animate-brick-drop-2 {
+  animation: brickDrop 480ms var(--ease-snap) 340ms both;
+}
+
+.animate-brick-drop-3 {
+  animation: brickDrop 480ms var(--ease-snap) 560ms both;
+}
+
+.animate-brick-drop-4 {
+  animation: brickDrop 480ms var(--ease-snap) 780ms both;
+}
+
+.animate-stud-pulse-1 {
+  animation: studPulse 1.1s ease-in-out 0ms infinite;
+}
+.animate-stud-pulse-2 {
+  animation: studPulse 1.1s ease-in-out 180ms infinite;
+}
+.animate-stud-pulse-3 {
+  animation: studPulse 1.1s ease-in-out 360ms infinite;
+}
+.animate-stud-pulse-4 {
+  animation: studPulse 1.1s ease-in-out 540ms infinite;
+}
+
+.lego-skeleton {
+  background: linear-gradient(
+    90deg,
+    #e6ebf2 25%,
+    #f3f6fa 50%,
+    #e6ebf2 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerBrick 1.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   ANIMASI KARAKTER JOJO
+   ========================================================================== */
+@keyframes jojoBreathe {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes jojoHeadIdle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-1.8deg);
+  }
+  70% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes jojoArmWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes jojoGlint {
+  0%,
+  82%,
+  100% {
+    opacity: 0.25;
+    transform: translateX(0);
+  }
+  90% {
+    opacity: 0.85;
+    transform: translateX(4px);
+  }
+}
+
+@keyframes jojoSnapBounce {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  35% {
+    transform: scale(0.95, 1.04) translateY(-6px);
+  }
+  70% {
+    transform: scale(1.03, 0.97) translateY(1px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.jojo-breathe {
+  animation: jojoBreathe 3.4s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.jojo-head-idle {
+  animation: jojoHeadIdle 5.2s ease-in-out infinite;
+  transform-origin: 90px 76px;
+}
+
+.jojo-arm-wave {
+  animation: jojoArmWave 1.1s var(--ease-snap);
+  transform-origin: 124px 96px;
+}
+
+.jojo-glint {
+  animation: jojoGlint 4.4s ease-in-out infinite;
+}
+
+.jojo-react-bounce {
+  animation: jojoSnapBounce 420ms var(--ease-snap);
+  transform-origin: center bottom;
+}

@@ -1,11 +1,11 @@
 # STATE SNAPSHOT — FONDASIKU
 
-- **Versi Proyek**: `1.4.0` (**Versi 1.4** — Fase 5: UI Tabungan)
+- **Versi Proyek**: `1.5.0` (**Versi 1.5** — Fase 5 Lengkap: Logika & Storage Tabungan)
 - **Tanggal Update**: `2026-11-30`
 - **Lokasi Proyek**: `D:\Projects\FONDASIKU`
 - **Repository GitHub**: `https://github.com/Yazidskuy/FONDASIKU` (`branch: main`)
 - **AI Pengerja Terakhir**: **Antigravity (Gemini 4 Hydrogen High)**
-- **Total Pengerjaan di AI Ini**: **5 fase** (`v1.0` s/d `v1.4`)
+- **Total Pengerjaan di AI Ini**: **6 kali** (`v1.0` s/d `v1.5`)
 - **Design Token Versi**: `LEGO-FROZEN-v1` (seluruh token warna, radius, stud, shadow, gloss, snap, tipografi Plus Jakarta Sans/Inter, dan ikon Phosphor Fill sesuai Bagian 3).
 
 ## Riwayat Pengerjaan AI
@@ -15,13 +15,14 @@
 | 2 | `v1.1` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 2: Tab & halaman `Profil` (`ProfileScreen.tsx`), form Kondisi (Masa Transisi vs Siklus Normal), kalkulator Batas Aman Harian + modal konfirmasi Selesaikan Transisi, mesin Auto-Scale (`hitungSkala`), serta persistensi `localStorage` (`fondasiku:profil:v1`). |
 | 3 | `v1.2` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 3: Halaman `Dompet` (`WalletScreen.tsx`), CRUD Multi-Dompet maksimal 10 akun (Bank/E-Wallet/Cash), switch eksklusif 1 Penerima Rollover, filter tipe, dan persistensi `localStorage` (`fondasiku_wallets`). |
 | 4 | `v1.3` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 4: Halaman `Cicilan` (`src/pages/Cicilan.tsx`) pada tab `Kewajiban`, modal Tambah Cicilan, kalkulasi otomatis Sisa Pokok & Sisa Tenor, dan persistensi `localStorage` (`fondasiku_cicilan`). |
-| 5 | `v1.4` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 5: UI halaman `Tabungan` (`src/pages/Tabungan.tsx`), modal form Tambah Tabungan (Nama Tabungan, Target Nominal opsional, Tanggal Setor), dan koneksi tab `Tabungan` di `BottomNav.tsx` & `App.tsx`. |
+| 5 | `v1.4` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 5 (UI): Halaman `Tabungan` (`src/pages/Tabungan.tsx`), modal form Tambah Tabungan (Nama Tabungan, Target Nominal opsional, Tanggal Setor), dan koneksi tab `Tabungan` di `BottomNav.tsx` & `App.tsx`. |
+| 6 | `v1.5` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 5 (Logika): Simpan daftar tabungan ke array state + `localStorage` (`fondasiku_tabungan`), hapus dengan modal konfirmasi kustom LEGO, dan sinkronisasi UI `BrickCard` & `BrickButton`. |
 
 ## Stack Aktual
 - **Frontend**: React `^19.3.1` + Vite `^8.4.0` + TypeScript `~7.0.2` + Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)
 - **Ikon**: `@phosphor-icons/react` (`weight="fill"`, 16–30px)
 - **Font**: `Plus Jakarta Sans` & `Inter` (Google Fonts, fallback `system-ui`)
-- **Storage**: `localStorage` aktif untuk profil (`fondasiku:profil:v1`), dompet (`fondasiku_wallets`), dan cicilan (`fondasiku_cicilan`); tabungan belum pakai `localStorage`; ekspor Excel/CSV & backup JSON menyusul
+- **Storage**: `localStorage` aktif untuk profil (`fondasiku:profil:v1`), dompet (`fondasiku_wallets`), cicilan (`fondasiku_cicilan`), dan tabungan (`fondasiku_tabungan`); ekspor Excel/CSV & backup JSON menyusul
 - **AI**: Belum diimplementasikan (rencana: Gemini API + fallback lokal)
 
 ## Daftar File Inti
@@ -36,7 +37,7 @@
 - `src/components/ProfileScreen.tsx` — Halaman Profil & Pengaturan Kondisi Keuangan (Masa Transisi vs Siklus Normal, Batas Aman Harian, modal konfirmasi Selesaikan Transisi, & simulasi Auto-Scale)
 - `src/components/WalletScreen.tsx` — Halaman Multi-Dompet (CRUD maks 10 dompet Bank/E-Wallet/Cash, filter tipe, switch eksklusif Penerima Rollover, modal tambah/edit & konfirmasi hapus)
 - `src/pages/Cicilan.tsx` — Halaman Cicilan (tab `Kewajiban`): ringkasan wajib/bulan & sisa pokok, modal Tambah Cicilan, kalkulasi otomatis Sisa Pokok & Sisa Tenor, `localStorage` (`fondasiku_cicilan`)
-- `src/pages/Tabungan.tsx` — Halaman UI statis Tabungan (tab `Tabungan`): empty state, tombol `+ Tambah Tabungan`, modal input Nama Tabungan, Target Nominal (opsional), dan Tanggal Setor
+- `src/pages/Tabungan.tsx` — Halaman Tabungan (tab `Tabungan`): ringkasan target, daftar pos tabungan, modal tambah, hapus dengan modal konfirmasi kustom LEGO, dan `localStorage` (`fondasiku_tabungan`)
 - `src/components/TabPlaceholder.tsx` — Komponen placeholder legacy (saat ini tidak dirender di `App.tsx`)
 - `src/types/finance.ts` — Tipe data `ProfilKeuangan`, `KondisiKeuangan`, `SiklusPenghasilan`, `HasilAutoScale`
 - `src/types/wallet.ts` — Tipe data `Dompet`, `DompetInput`, `TipeDompet`, `MAX_DOMPET` (10)
@@ -54,10 +55,10 @@
 - **Fase 2**: Halaman Profil & Pengaturan Kondisi Keuangan (Masa Transisi vs Siklus Normal, Batas Aman Harian + modal konfirmasi Selesaikan Transisi, `hitungSkala` Auto-Scale, `localStorage` `fondasiku:profil:v1`)
 - **Fase 3**: Halaman Multi-Dompet (`WalletScreen`), CRUD maks 10 akun, filter tipe, switch eksklusif 1 Penerima Rollover, & `localStorage` `fondasiku_wallets`
 - **Fase 4**: Halaman Cicilan (`src/pages/Cicilan.tsx`), modal Tambah Cicilan, kalkulasi otomatis Sisa Pokok & Sisa Tenor, & `localStorage` `fondasiku_cicilan`
-- **Fase 5**: Halaman UI statis Tabungan (`src/pages/Tabungan.tsx`) & modal form Tambah Tabungan terhubung ke BottomNav
+- **Fase 5**: Halaman Tabungan (`src/pages/Tabungan.tsx`) lengkap dengan array state, modal Tambah Tabungan, modal konfirmasi Hapus kustom LEGO, dan persistensi `localStorage` (`fondasiku_tabungan`)
 
 ## Fitur WIP / Belum Dibangun (TODO)
-- [ ] Logika penyimpanan, perhitungan, Tabungan Bersama vs Pribadi (otomatis), dan `localStorage` untuk halaman `Tabungan`
+- [ ] Dukungan siklus mingguan/bulanan dan Tabungan Bersama vs Pribadi (nominal otomatis dari sisa) di halaman `Tabungan`
 - [ ] Kewajiban Rutin non-cicilan & jadwal perminggu/perbulan
 - [ ] Modul Catat Transaksi, Riwayat Mutasi lengkap (filter & hapus), Ekspor Excel/CSV, dan Backup/Restore JSON
 - [ ] Integrasi Gemini API untuk Jojo + ekstraksi transaksi dari bahasa sehari-hari + fallback lokal offline
@@ -66,4 +67,3 @@
 ## Known Bugs / Catatan Lingkungan
 - Node.js (`v26.13.1`) dan npm (`11.20.0`) terpasang di `E:\NodeJs\` (belum ada di `PATH` default Windows pada beberapa sesi shell lama).
 - `oxlint` masih memiliki 1 warning pra-eksis di `src/components/HomeScreen.tsx:48` (`new Date()` saat render).
-- `src/pages/Tabungan.tsx` masih berupa UI statis tanpa logika perhitungan maupun `localStorage` sesuai batasan Fase 5.

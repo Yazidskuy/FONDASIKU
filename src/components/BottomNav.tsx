@@ -1,12 +1,12 @@
 import {
-  ClockCounterClockwiseIcon,
   HouseIcon,
+  PiggyBankIcon,
   StackIcon,
   UserCircleIcon,
   WalletIcon,
 } from '@phosphor-icons/react'
 
-export type NavTabId = 'beranda' | 'kewajiban' | 'dompet' | 'riwayat' | 'profil'
+export type NavTabId = 'beranda' | 'kewajiban' | 'dompet' | 'tabungan' | 'profil'
 
 interface BottomNavProps {
   activeTab: NavTabId
@@ -21,7 +21,7 @@ const NAV_ITEMS: Array<{
   { id: 'beranda', label: 'Beranda', Icon: HouseIcon },
   { id: 'kewajiban', label: 'Kewajiban', Icon: StackIcon },
   { id: 'dompet', label: 'Dompet', Icon: WalletIcon },
-  { id: 'riwayat', label: 'Riwayat', Icon: ClockCounterClockwiseIcon },
+  { id: 'tabungan', label: 'Tabungan', Icon: PiggyBankIcon },
   { id: 'profil', label: 'Profil', Icon: UserCircleIcon },
 ]
 

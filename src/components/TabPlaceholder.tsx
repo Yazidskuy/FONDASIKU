@@ -1,16 +1,12 @@
 import { CubeIcon, HouseIcon } from '@phosphor-icons/react'
-import type { NavTabId } from './BottomNav'
 import { BrickButton, BrickCard } from './lego/LegoPrimitives'
 
 interface TabPlaceholderProps {
-  tab: Exclude<NavTabId, 'beranda' | 'profil' | 'dompet' | 'kewajiban'>
+  tab: 'riwayat'
   onBackHome: () => void
 }
 
-const TAB_COPY: Record<
-  Exclude<NavTabId, 'beranda' | 'profil' | 'dompet' | 'kewajiban'>,
-  { title: string; subtitle: string }
-> = {
+const TAB_COPY: Record<'riwayat', { title: string; subtitle: string }> = {
   riwayat: {
     title: 'Modul Riwayat & Ekspor',
     subtitle: 'Kerangka tab sudah siap di bottom-nav. Daftar mutasi, filter, ekspor Excel/CSV, dan backup JSON menyusul berikutnya.',

@@ -4,9 +4,9 @@ import { BottomNav, type NavTabId } from './components/BottomNav'
 import { HomeScreen } from './components/HomeScreen'
 import { LoadingScreen } from './components/LoadingScreen'
 import { ProfileScreen } from './components/ProfileScreen'
-import { TabPlaceholder } from './components/TabPlaceholder'
 import { WalletScreen } from './components/WalletScreen'
 import { Cicilan } from './pages/Cicilan'
+import { Tabungan } from './pages/Tabungan'
 import type { ProfilKeuangan } from './types/finance'
 import type { Dompet } from './types/wallet'
 import { loadProfilKeuangan, saveProfilKeuangan } from './utils/storage'
@@ -65,10 +65,7 @@ export function App() {
           ) : activeTab === 'kewajiban' ? (
             <Cicilan />
           ) : (
-            <TabPlaceholder
-              tab={activeTab}
-              onBackHome={() => setActiveTab('beranda')}
-            />
+            <Tabungan />
           )}
         </main>
       </div>

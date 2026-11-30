@@ -18,6 +18,12 @@
 | 5 | `v1.4` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 5 (UI): Halaman `Tabungan` (`src/pages/Tabungan.tsx`), modal form Tambah Tabungan (Nama Tabungan, Target Nominal opsional, Tanggal Setor), dan koneksi tab `Tabungan` di `BottomNav.tsx` & `App.tsx`. |
 | 6 | `v1.5` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 5 (Logika): Simpan daftar tabungan ke array state + `localStorage` (`fondasiku_tabungan`), hapus dengan modal konfirmasi kustom LEGO, dan sinkronisasi UI `BrickCard` & `BrickButton`. |
 | 7 | `v1.6` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 6: Halaman `Riwayat` (`src/pages/Riwayat.tsx`) pada tab paling kanan `BottomNav`, fitur Catat Transaksi (Pemasukan/Pengeluaran/Bonus + pilih dompet dari `fondasiku_wallets`), filter (Semua/Pemasukan/Pengeluaran), hapus dengan modal kustom LEGO, dan `localStorage` (`fondasiku_mutasi`). |
+| 8 | `v1.7` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 7: Chat UI & Gemini API integration (pre‑beta). |
+| 9 | `v1.8` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 8: Penyempurnaan UI, optimasi performa, persiapan AI. |
+| 10 | `v2.0` | Antigravity (Gemini 3.5 Flash) | 2026-11-30 | Fase 9: Jojo AI berfungsi penuh dengan model Gemini 3.5 Flash. |
+| 11 | `v2.1` | — | — | Fase 10: Sinkronisasi Saldo (belum dimulai). |
+| 12 | `v2.2` | — | — | Fase 11: Backup JSON (belum dimulai). |
+| 13 | `v2.3` | — | — | Fase 12: PWA (belum dimulai). |
 
 ## Stack Aktual
 - **Frontend**: React `^19.3.1` + Vite `^8.4.0` + TypeScript `~7.0.2` + Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)

@@ -1,9 +1,17 @@
 # STATE SNAPSHOT — FONDASIKU
 
-- **Versi Proyek**: `0.1.0-foundation`
+- **Versi Proyek**: `1.0.0` (**Versi 1** — Fondasi UI Awal)
 - **Tanggal Update**: `2026-11-30`
 - **Lokasi Proyek**: `D:\Projects\FONDASIKU`
+- **Repository GitHub**: `https://github.com/Yazidskuy/FONDASIKU` (`branch: main`)
+- **AI Pengerja Terakhir**: **Antigravity (Gemini 4 Hydrogen High)**
+- **Total Pengerjaan di AI Ini**: **1 kali** (`Pengerjaan ke-1`)
 - **Design Token Versi**: `LEGO-FROZEN-v1` (seluruh token warna, radius, stud, shadow, gloss, snap, tipografi Plus Jakarta Sans/Inter, dan ikon Phosphor Fill sesuai Bagian 3).
+
+## Riwayat Pengerjaan AI
+| Pengerjaan ke- | Versi | AI / Model Pengerja | Tanggal | Cakupan |
+| :---: | :---: | :--- | :---: | :--- |
+| 1 | `v1.0` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Scaffold React+Vite+TS+Tailwind v4, Design System LEGO, Loading Screen LEGO, kerangka Beranda mobile-first + BottomNav 4 tab, karakter Jojo, `PROMPT.md`, `SNAPSHOT.md`, `README.md`, & push awal GitHub. |
 
 ## Stack Aktual
 - **Frontend**: React `^19.3.1` + Vite `^8.4.0` + TypeScript `~7.0.2` + Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)

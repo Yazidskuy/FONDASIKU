@@ -1,11 +1,11 @@
 # STATE SNAPSHOT — FONDASIKU
 
-- **Versi Proyek**: `1.5.0` (**Versi 1.5** — Fase 5 Lengkap: Logika & Storage Tabungan)
+- **Versi Proyek**: `1.6.0` (**Versi 1.6** — Fase 6: Riwayat Mutasi & Pencatatan)
 - **Tanggal Update**: `2026-11-30`
 - **Lokasi Proyek**: `D:\Projects\FONDASIKU`
 - **Repository GitHub**: `https://github.com/Yazidskuy/FONDASIKU` (`branch: main`)
 - **AI Pengerja Terakhir**: **Antigravity (Gemini 4 Hydrogen High)**
-- **Total Pengerjaan di AI Ini**: **6 kali** (`v1.0` s/d `v1.5`)
+- **Total Pengerjaan di AI Ini**: **7 kali** (`v1.0` s/d `v1.6`)
 - **Design Token Versi**: `LEGO-FROZEN-v1` (seluruh token warna, radius, stud, shadow, gloss, snap, tipografi Plus Jakarta Sans/Inter, dan ikon Phosphor Fill sesuai Bagian 3).
 
 ## Riwayat Pengerjaan AI
@@ -17,12 +17,13 @@
 | 4 | `v1.3` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 4: Halaman `Cicilan` (`src/pages/Cicilan.tsx`) pada tab `Kewajiban`, modal Tambah Cicilan, kalkulasi otomatis Sisa Pokok & Sisa Tenor, dan persistensi `localStorage` (`fondasiku_cicilan`). |
 | 5 | `v1.4` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 5 (UI): Halaman `Tabungan` (`src/pages/Tabungan.tsx`), modal form Tambah Tabungan (Nama Tabungan, Target Nominal opsional, Tanggal Setor), dan koneksi tab `Tabungan` di `BottomNav.tsx` & `App.tsx`. |
 | 6 | `v1.5` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 5 (Logika): Simpan daftar tabungan ke array state + `localStorage` (`fondasiku_tabungan`), hapus dengan modal konfirmasi kustom LEGO, dan sinkronisasi UI `BrickCard` & `BrickButton`. |
+| 7 | `v1.6` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 6: Halaman `Riwayat` (`src/pages/Riwayat.tsx`) pada tab paling kanan `BottomNav`, fitur Catat Transaksi (Pemasukan/Pengeluaran/Bonus + pilih dompet dari `fondasiku_wallets`), filter (Semua/Pemasukan/Pengeluaran), hapus dengan modal kustom LEGO, dan `localStorage` (`fondasiku_mutasi`). |
 
 ## Stack Aktual
 - **Frontend**: React `^19.3.1` + Vite `^8.4.0` + TypeScript `~7.0.2` + Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)
 - **Ikon**: `@phosphor-icons/react` (`weight="fill"`, 16–30px)
 - **Font**: `Plus Jakarta Sans` & `Inter` (Google Fonts, fallback `system-ui`)
-- **Storage**: `localStorage` aktif untuk profil (`fondasiku:profil:v1`), dompet (`fondasiku_wallets`), cicilan (`fondasiku_cicilan`), dan tabungan (`fondasiku_tabungan`); ekspor Excel/CSV & backup JSON menyusul
+- **Storage**: `localStorage` aktif untuk profil (`fondasiku:profil:v1`), dompet (`fondasiku_wallets`), cicilan (`fondasiku_cicilan`), tabungan (`fondasiku_tabungan`), dan mutasi (`fondasiku_mutasi`); ekspor Excel/CSV & backup JSON menyusul
 - **AI**: Belum diimplementasikan (rencana: Gemini API + fallback lokal)
 
 ## Daftar File Inti
@@ -32,12 +33,13 @@
 - `src/components/lego/LegoPrimitives.tsx` — Komponen modular `BrickCard`, `BrickButton`, `BrickChip`, `SkeletonBrick`
 - `src/components/LoadingScreen.tsx` — Splash/Loading Screen LEGO dengan brick menyusun diri & stud berdenyut + tombol Lewati
 - `src/components/JojoCharacter.tsx` — SVG Minifigure LEGO proporsional `JojoCharacter` & `JojoMiniAvatar`
-- `src/components/BottomNav.tsx` — Navigasi bawah 5 tab (`Beranda`, `Kewajiban`, `Dompet`, `Tabungan`, `Profil`) dengan ikon filled & tanpa tab AI terpisah
+- `src/components/BottomNav.tsx` — Navigasi bawah 6 tab (`Beranda`, `Kewajiban`, `Dompet`, `Tabungan`, `Profil`, `Riwayat`) dengan ikon filled & tanpa tab AI terpisah
 - `src/components/HomeScreen.tsx` — Kerangka UI Beranda mobile-first & panggung Jojo terpadu
 - `src/components/ProfileScreen.tsx` — Halaman Profil & Pengaturan Kondisi Keuangan (Masa Transisi vs Siklus Normal, Batas Aman Harian, modal konfirmasi Selesaikan Transisi, & simulasi Auto-Scale)
 - `src/components/WalletScreen.tsx` — Halaman Multi-Dompet (CRUD maks 10 dompet Bank/E-Wallet/Cash, filter tipe, switch eksklusif Penerima Rollover, modal tambah/edit & konfirmasi hapus)
 - `src/pages/Cicilan.tsx` — Halaman Cicilan (tab `Kewajiban`): ringkasan wajib/bulan & sisa pokok, modal Tambah Cicilan, kalkulasi otomatis Sisa Pokok & Sisa Tenor, `localStorage` (`fondasiku_cicilan`)
 - `src/pages/Tabungan.tsx` — Halaman Tabungan (tab `Tabungan`): ringkasan target, daftar pos tabungan, modal tambah, hapus dengan modal konfirmasi kustom LEGO, dan `localStorage` (`fondasiku_tabungan`)
+- `src/pages/Riwayat.tsx` — Halaman Riwayat Mutasi & Pencatatan (tab `Riwayat`): Catat Transaksi (Pemasukan/Pengeluaran/Bonus), pilihan dompet dari `fondasiku_wallets`, filter (Semua/Pemasukan/Pengeluaran), hapus dengan modal kustom LEGO, dan `localStorage` (`fondasiku_mutasi`)
 - `src/components/TabPlaceholder.tsx` — Komponen placeholder legacy (saat ini tidak dirender di `App.tsx`)
 - `src/types/finance.ts` — Tipe data `ProfilKeuangan`, `KondisiKeuangan`, `SiklusPenghasilan`, `HasilAutoScale`
 - `src/types/wallet.ts` — Tipe data `Dompet`, `DompetInput`, `TipeDompet`, `MAX_DOMPET` (10)
@@ -56,11 +58,12 @@
 - **Fase 3**: Halaman Multi-Dompet (`WalletScreen`), CRUD maks 10 akun, filter tipe, switch eksklusif 1 Penerima Rollover, & `localStorage` `fondasiku_wallets`
 - **Fase 4**: Halaman Cicilan (`src/pages/Cicilan.tsx`), modal Tambah Cicilan, kalkulasi otomatis Sisa Pokok & Sisa Tenor, & `localStorage` `fondasiku_cicilan`
 - **Fase 5**: Halaman Tabungan (`src/pages/Tabungan.tsx`) lengkap dengan array state, modal Tambah Tabungan, modal konfirmasi Hapus kustom LEGO, dan persistensi `localStorage` (`fondasiku_tabungan`)
+- **Fase 6**: Halaman Riwayat (`src/pages/Riwayat.tsx`) pada tab paling kanan BottomNav, Catat Transaksi (Pemasukan/Pengeluaran/Bonus, kategori, pilih dompet dari `fondasiku_wallets`, catatan), daftar urut terbaru, filter (Semua/Pemasukan/Pengeluaran), modal hapus kustom LEGO, dan `localStorage` (`fondasiku_mutasi`)
 
 ## Fitur WIP / Belum Dibangun (TODO)
 - [ ] Dukungan siklus mingguan/bulanan dan Tabungan Bersama vs Pribadi (nominal otomatis dari sisa) di halaman `Tabungan`
 - [ ] Kewajiban Rutin non-cicilan & jadwal perminggu/perbulan
-- [ ] Modul Catat Transaksi, Riwayat Mutasi lengkap (filter & hapus), Ekspor Excel/CSV, dan Backup/Restore JSON
+- [ ] Filter tanggal/akun lanjutan di `Riwayat`, Ekspor Excel/CSV, dan Backup/Restore JSON
 - [ ] Integrasi Gemini API untuk Jojo + ekstraksi transaksi dari bahasa sehari-hari + fallback lokal offline
 - [ ] Konfigurasi PWA (`manifest.webmanifest` & service worker)
 

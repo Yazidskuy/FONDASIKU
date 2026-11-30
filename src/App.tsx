@@ -6,6 +6,7 @@ import { LoadingScreen } from './components/LoadingScreen'
 import { ProfileScreen } from './components/ProfileScreen'
 import { WalletScreen } from './components/WalletScreen'
 import { Cicilan } from './pages/Cicilan'
+import { Riwayat } from './pages/Riwayat'
 import { Tabungan } from './pages/Tabungan'
 import type { ProfilKeuangan } from './types/finance'
 import type { Dompet } from './types/wallet'
@@ -64,8 +65,10 @@ export function App() {
             />
           ) : activeTab === 'kewajiban' ? (
             <Cicilan />
-          ) : (
+          ) : activeTab === 'tabungan' ? (
             <Tabungan />
+          ) : (
+            <Riwayat wallets={wallets} />
           )}
         </main>
       </div>

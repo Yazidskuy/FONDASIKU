@@ -1,14 +1,22 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CheckCircleIcon } from '@phosphor-icons/react'
 import { BottomNav, type NavTabId } from './components/BottomNav'
 import { HomeScreen } from './components/HomeScreen'
 import { LoadingScreen } from './components/LoadingScreen'
+import { ProfileScreen } from './components/ProfileScreen'
 import { TabPlaceholder } from './components/TabPlaceholder'
+import type { ProfilKeuangan } from './types/finance'
+import { loadProfilKeuangan, saveProfilKeuangan } from './utils/storage'
 
 export function App() {
   const [isLoading, setIsLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<NavTabId>('beranda')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [profil, setProfil] = useState<ProfilKeuangan>(() => loadProfilKeuangan())
+
+  useEffect(() => {
+    saveProfilKeuangan(profil)
+  }, [profil])
 
   const handleLoadingDone = useCallback(() => {
     setIsLoading(false)
@@ -31,6 +39,12 @@ export function App() {
           {activeTab === 'beranda' ? (
             <HomeScreen
               onReplayIntro={() => setIsLoading(true)}
+              onShowNotice={showNotice}
+            />
+          ) : activeTab === 'profil' ? (
+            <ProfileScreen
+              profil={profil}
+              onUpdateProfil={setProfil}
               onShowNotice={showNotice}
             />
           ) : (

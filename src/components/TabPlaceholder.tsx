@@ -3,12 +3,12 @@ import type { NavTabId } from './BottomNav'
 import { BrickButton, BrickCard } from './lego/LegoPrimitives'
 
 interface TabPlaceholderProps {
-  tab: Exclude<NavTabId, 'beranda'>
+  tab: Exclude<NavTabId, 'beranda' | 'profil'>
   onBackHome: () => void
 }
 
 const TAB_COPY: Record<
-  Exclude<NavTabId, 'beranda'>,
+  Exclude<NavTabId, 'beranda' | 'profil'>,
   { title: string; subtitle: string }
 > = {
   kewajiban: {

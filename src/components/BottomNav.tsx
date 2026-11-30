@@ -2,10 +2,11 @@ import {
   ClockCounterClockwiseIcon,
   HouseIcon,
   StackIcon,
+  UserCircleIcon,
   WalletIcon,
 } from '@phosphor-icons/react'
 
-export type NavTabId = 'beranda' | 'kewajiban' | 'dompet' | 'riwayat'
+export type NavTabId = 'beranda' | 'kewajiban' | 'dompet' | 'riwayat' | 'profil'
 
 interface BottomNavProps {
   activeTab: NavTabId
@@ -21,10 +22,11 @@ const NAV_ITEMS: Array<{
   { id: 'kewajiban', label: 'Kewajiban', Icon: StackIcon },
   { id: 'dompet', label: 'Dompet', Icon: WalletIcon },
   { id: 'riwayat', label: 'Riwayat', Icon: ClockCounterClockwiseIcon },
+  { id: 'profil', label: 'Profil', Icon: UserCircleIcon },
 ]
 
 /**
- * Bottom navigation bar bergaya baseplate LEGO (4 item, ikon filled, tanpa tab AI terpisah).
+ * Bottom navigation bar bergaya baseplate LEGO (5 item, ikon filled, tanpa tab AI terpisah).
  */
 export function BottomNav({ activeTab, onChangeTab }: BottomNavProps) {
   return (
@@ -33,7 +35,7 @@ export function BottomNav({ activeTab, onChangeTab }: BottomNavProps) {
       className="fixed bottom-0 left-1/2 z-30 w-full max-w-[430px] -translate-x-1/2 px-3 pb-[max(12px,env(safe-area-inset-bottom))]"
     >
       <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)]/95 p-1.5 shadow-[0_-2px_12px_rgba(16,24,40,0.06),0_4px_0_rgba(0,0,0,0.08)] backdrop-blur-md">
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           {NAV_ITEMS.map(({ id, label, Icon }) => {
             const isActive = activeTab === id
             return (

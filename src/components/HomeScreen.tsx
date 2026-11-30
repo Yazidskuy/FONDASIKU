@@ -44,6 +44,42 @@ export function HomeScreen({ onReplayIntro, onShowNotice }: HomeScreenProps) {
   const [reacting, setReacting] = useState(false)
   const [waving, setWaving] = useState(false)
   const [draftChat, setDraftChat] = useState('')
+  // Chat message history
+  const [messages, setMessages] = useState<Array<{ role: 'user' | 'jojo'; content: string }>>([])
+  // System prompt defining Jojo personality
+  const JOJO_SYSTEM_PROMPT = "Kamu adalah Jojo, asisten AI yang ramah, lucu, tengil, namun sangat peduli dengan kondisi keuangan user. Bisa menjawab pertanyaan seputar keuangan, memberi saran hemat, atau sekadar curhat."
+
+  // Async function to call Gemini API
+  async function callGeminiAPI(userPrompt: string): Promise<string> {
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY?.trim()
+    if (!apiKey) {
+      return "Maaf, saya tidak dapat terhubung ke server AI sekarang. Tapi tetap semangat mengatur keuangan!"
+    }
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { role: 'system', parts: [{ text: JOJO_SYSTEM_PROMPT }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        }),
+      })
+      const data = await response.json()
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text
+      if (reply) return reply.trim()
+      return "Maaf, saya tidak menemukan jawaban yang tepat."
+    } catch (e) {
+      console.error('Gemini API error:', e)
+      return "Maaf, terjadi kesalahan saat menghubungi layanan AI. Saya tetap ada untuk membantu!"
+    }
+  }
+
+  async function processUserMessage(message: string) {
+    // Add user message immediately
+    setMessages((prev) => [...prev, { role: 'user', content: message }])
+    const reply = await callGeminiAPI(message)
+    setMessages((prev) => [...prev, { role: 'jojo', content: reply }])
+  }
 
   const todayLabel = formatIndonesianDate(new Date())
 

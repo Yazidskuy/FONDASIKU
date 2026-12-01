@@ -21,7 +21,7 @@
 | 8 | `v1.7` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 7: Chat UI & Gemini API integration (pre‑beta). |
 | 9 | `v1.8` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 8: Penyempurnaan UI, optimasi performa, persiapan AI. |
 | 10 | `v2.0` | Antigravity (Gemini 3.5 Flash) | 2026-11-30 | Fase 9: Jojo AI berfungsi penuh dengan model Gemini 3.5 Flash. |
-| 11 | `v2.1` | — | — | Fase 10: Sinkronisasi Saldo (belum dimulai). |
+| 11 | `v2.1` | Cline (Gemini 3.5 Flash) | 2026-12-01 | Fase 10: Sinkronisasi Saldo (Selesai). |
 | 12 | `v2.2` | — | — | Fase 11: Backup JSON (belum dimulai). |
 | 13 | `v2.3` | — | — | Fase 12: PWA (belum dimulai). |
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowsClockwiseIcon,
   ChatCircleDotsIcon,
@@ -11,6 +11,7 @@ import {
   WalletIcon,
 } from '@phosphor-icons/react'
 import { JojoCharacter, JojoMiniAvatar } from './JojoCharacter'
+import { formatRupiah } from '../utils/financeCycle'
 import { BrickButton, BrickCard, BrickChip } from './lego/LegoPrimitives'
 
 interface HomeScreenProps {
@@ -44,6 +45,45 @@ export function HomeScreen({ onReplayIntro, onShowNotice }: HomeScreenProps) {
   const [reacting, setReacting] = useState(false)
   const [waving, setWaving] = useState(false)
   const [draftChat, setDraftChat] = useState('')
+  const [totalSaldo, setTotalSaldo] = useState(0)
+
+  // Hitung Total Saldo dari localStorage 'fondasiku_wallets'
+  useEffect(() => {
+    const calculateTotalSaldo = () => {
+      if (typeof window === 'undefined' || !window.localStorage) return
+      try {
+        const raw = window.localStorage.getItem('fondasiku_wallets')
+        if (!raw) {
+          setTotalSaldo(0)
+          return
+        }
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed)) {
+          const sum = parsed.reduce((acc, w) => {
+            const saldo = Number(w?.saldoAwal ?? 0)
+            return acc + (Number.isFinite(saldo) ? saldo : 0)
+          }, 0)
+          setTotalSaldo(sum)
+        }
+      } catch {
+        setTotalSaldo(0)
+      }
+    }
+
+    calculateTotalSaldo()
+
+    const handleStorageChange = () => {
+      calculateTotalSaldo()
+    }
+    window.addEventListener('storage', handleStorageChange)
+    // Custom event dispatcher from Riwayat
+    window.addEventListener('focus', handleStorageChange)
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+      window.removeEventListener('focus', handleStorageChange)
+    }
+  }, [])
 
   // Chat message history
   const [messages, setMessages] = useState<
@@ -191,8 +231,8 @@ export function HomeScreen({ onReplayIntro, onShowNotice }: HomeScreenProps) {
                 <ShieldCheckIcon weight="fill" size={14} className="text-[var(--brick-yellow)]" />
                 KERANGKA BERANDA
               </span>
-              <p className="mt-2.5 text-[12px] font-semibold text-white/80">Total Saldo Preview</p>
-              <p className="tabular-nums mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-white">Rp0</p>
+              <p className="mt-2.5 text-[12px] font-semibold text-white/80">Total Saldo</p>
+              <p className="tabular-nums mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-white">{formatRupiah(totalSaldo)}</p>
             </div>
 
             <div className="rounded-[12px] border border-white/15 bg-white/10 px-2.5 py-1.5 text-right">

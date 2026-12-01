@@ -197,6 +197,37 @@ export function Riwayat({ wallets }: RiwayatProps) {
     }
 
     setMutasiList((prev) => [nextItem, ...prev])
+
+    // Sinkronisasi saldo dompet di localStorage ('fondasiku_wallets')
+    if (selectedWallet && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const rawWallets = window.localStorage.getItem('fondasiku_wallets')
+        if (rawWallets) {
+          const parsedWallets = JSON.parse(rawWallets)
+          if (Array.isArray(parsedWallets)) {
+            const updatedWallets = parsedWallets.map((w: Record<string, unknown>) => {
+              if (w && w.id === selectedWallet.id) {
+                const currentSaldo = Number(w.saldoAwal ?? 0)
+                const amt = Number(nominal ?? 0)
+                let nextSaldo = currentSaldo
+                if (tipe === 'pengeluaran') {
+                  nextSaldo = Math.max(0, currentSaldo - amt)
+                } else if (tipe === 'pemasukan' || tipe === 'bonus') {
+                  nextSaldo = currentSaldo + amt
+                }
+                return { ...w, saldoAwal: nextSaldo, updatedAt: new Date().toISOString() }
+              }
+              return w
+            })
+            window.localStorage.setItem('fondasiku_wallets', JSON.stringify(updatedWallets))
+            window.dispatchEvent(new Event('storage'))
+          }
+        }
+      } catch (e) {
+        console.error('Gagal menyinkronkan saldo dompet:', e)
+      }
+    }
+
     setModalOpen(false)
     setFormError(null)
   }

@@ -6,11 +6,13 @@ import {
   PlusCircleIcon,
   TrashIcon,
   WalletIcon,
+  WarningCircleIcon,
   XIcon,
 } from '@phosphor-icons/react'
 import { BrickButton, BrickCard, BrickChip } from '../components/lego/LegoPrimitives'
 import type { Dompet } from '../types/wallet'
-import { formatRupiah } from '../utils/financeCycle'
+import { formatRupiah, hitungBatasAmanHarian, hitungSkala } from '../utils/financeCycle'
+import { loadProfilKeuangan } from '../utils/storage'
 
 export const STORAGE_KEY_MUTASI = 'fondasiku_mutasi'
 
@@ -114,6 +116,32 @@ function formatTanggalPendek(iso: string): string {
   }).format(date)
 }
 
+function adjustWalletBalance(targetWalletId: string, delta: number): void {
+  if (!targetWalletId || !Number.isFinite(delta) || delta === 0) return
+  if (typeof window === 'undefined' || !window.localStorage) return
+
+  try {
+    const rawWallets = window.localStorage.getItem('fondasiku_wallets')
+    if (!rawWallets) return
+    const parsedWallets = JSON.parse(rawWallets)
+    if (!Array.isArray(parsedWallets)) return
+
+    const updatedWallets = parsedWallets.map((w: Record<string, unknown>) => {
+      if (w && w.id === targetWalletId) {
+        const currentSaldo = Number(w.saldoAwal ?? 0)
+        const nextSaldo = Math.max(0, currentSaldo + delta)
+        return { ...w, saldoAwal: nextSaldo, updatedAt: new Date().toISOString() }
+      }
+      return w
+    })
+
+    window.localStorage.setItem('fondasiku_wallets', JSON.stringify(updatedWallets))
+    window.dispatchEvent(new Event('storage'))
+  } catch (e) {
+    console.error('Gagal menyinkronkan saldo dompet:', e)
+  }
+}
+
 export function Riwayat({ wallets }: RiwayatProps) {
   const [mutasiList, setMutasiList] = useState<MutasiItem[]>(() => loadMutasi())
   const [filter, setFilter] = useState<FilterMutasi>('semua')
@@ -126,6 +154,10 @@ export function Riwayat({ wallets }: RiwayatProps) {
   const [walletId, setWalletId] = useState('')
   const [catatan, setCatatan] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+  const [limitAlert, setLimitAlert] = useState<{
+    totalSiklus: number
+    batasAman: number
+  } | null>(null)
 
   useEffect(() => {
     saveMutasi(mutasiList)
@@ -199,41 +231,56 @@ export function Riwayat({ wallets }: RiwayatProps) {
     setMutasiList((prev) => [nextItem, ...prev])
 
     // Sinkronisasi saldo dompet di localStorage ('fondasiku_wallets')
-    if (selectedWallet && typeof window !== 'undefined' && window.localStorage) {
-      try {
-        const rawWallets = window.localStorage.getItem('fondasiku_wallets')
-        if (rawWallets) {
-          const parsedWallets = JSON.parse(rawWallets)
-          if (Array.isArray(parsedWallets)) {
-            const updatedWallets = parsedWallets.map((w: Record<string, unknown>) => {
-              if (w && w.id === selectedWallet.id) {
-                const currentSaldo = Number(w.saldoAwal ?? 0)
-                const amt = Number(nominal ?? 0)
-                let nextSaldo = currentSaldo
-                if (tipe === 'pengeluaran') {
-                  nextSaldo = Math.max(0, currentSaldo - amt)
-                } else if (tipe === 'pemasukan' || tipe === 'bonus') {
-                  nextSaldo = currentSaldo + amt
-                }
-                return { ...w, saldoAwal: nextSaldo, updatedAt: new Date().toISOString() }
-              }
-              return w
-            })
-            window.localStorage.setItem('fondasiku_wallets', JSON.stringify(updatedWallets))
-            window.dispatchEvent(new Event('storage'))
-          }
-        }
-      } catch (e) {
-        console.error('Gagal menyinkronkan saldo dompet:', e)
-      }
+    if (selectedWallet) {
+      const delta = tipe === 'pengeluaran' ? -nominal : nominal
+      adjustWalletBalance(selectedWallet.id, delta)
     }
 
     setModalOpen(false)
     setFormError(null)
+
+    if (tipe === 'pengeluaran') {
+      const profil = loadProfilKeuangan()
+      const batasAman =
+        profil.kondisi === 'transisi'
+          ? hitungBatasAmanHarian(profil.sisaUangTransisi, profil.sisaHariTransisi)
+          : hitungSkala(profil.nominalPemasukan, profil.siklus).estimasiHarian
+
+      if (batasAman > 0) {
+        const now = new Date()
+        const cycleStart =
+          profil.siklus === 'mingguan'
+            ? new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+            : new Date(now.getFullYear(), now.getMonth(), 1)
+
+        const totalPengeluaranSiklus =
+          mutasiList
+            .filter(
+              (m) =>
+                m.tipe === 'pengeluaran' &&
+                new Date(m.createdAt).getTime() >= cycleStart.getTime(),
+            )
+            .reduce((sum, m) => sum + m.nominal, 0) + nominal
+
+        if (totalPengeluaranSiklus > batasAman) {
+          setLimitAlert({
+            totalSiklus: totalPengeluaranSiklus,
+            batasAman,
+          })
+        }
+      }
+    }
   }
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return
+    if (deleteTarget.walletId) {
+      const revertDelta =
+        deleteTarget.tipe === 'pengeluaran'
+          ? deleteTarget.nominal
+          : -deleteTarget.nominal
+      adjustWalletBalance(deleteTarget.walletId, revertDelta)
+    }
     setMutasiList((prev) => prev.filter((item) => item.id !== deleteTarget.id))
     setDeleteTarget(null)
   }
@@ -622,6 +669,55 @@ export function Riwayat({ wallets }: RiwayatProps) {
               </BrickButton>
               <BrickButton variant="primary" onClick={handleConfirmDelete}>
                 Ya, Hapus
+              </BrickButton>
+            </div>
+          </BrickCard>
+        </div>
+      )}
+
+      {limitAlert && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="modal-alert-batas-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-[2px]"
+        >
+          <BrickCard tone="surface" studs={3} className="w-full max-w-[360px] p-5 pt-3">
+            <div className="mt-1 flex items-center gap-2.5">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--brick-orange)]/15 text-[var(--brick-orange)]">
+                <WarningCircleIcon weight="fill" size={24} />
+              </span>
+              <div>
+                <h3
+                  id="modal-alert-batas-title"
+                  className="text-[16px] font-extrabold text-[var(--text-strong)]"
+                >
+                  Peringatan Batas Aman!
+                </h3>
+                <p className="text-[12px] font-medium text-[var(--text-muted)]">
+                  Pengeluaran siklus ini melebihi Batas Aman Harian.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 space-y-1.5 rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[12px]">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-[var(--text-muted)]">Total Pengeluaran Siklus</span>
+                <span className="tabular-nums font-extrabold text-[var(--brick-danger)]">
+                  {formatRupiah(limitAlert.totalSiklus)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-[var(--text-muted)]">Batas Aman Harian</span>
+                <span className="tabular-nums font-extrabold text-[var(--brick-blue)]">
+                  {formatRupiah(limitAlert.batasAman)}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <BrickButton variant="primary" onClick={() => setLimitAlert(null)} className="w-full">
+                OK, Mengerti
               </BrickButton>
             </div>
           </BrickCard>

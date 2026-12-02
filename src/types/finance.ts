@@ -9,6 +9,7 @@ export interface ProfilKeuangan {
   siklus: SiklusPenghasilan
   sisaUangTransisi: number
   sisaHariTransisi: number
+  dompetPemasukan?: string
   updatedAt: string
 }
 

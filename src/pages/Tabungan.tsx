@@ -7,14 +7,31 @@ import {
   XIcon,
 } from '@phosphor-icons/react'
 import { BrickButton, BrickCard } from '../components/lego/LegoPrimitives'
-import { formatRupiah } from '../utils/financeCycle'
+import { formatRupiah, hitungSkala } from '../utils/financeCycle'
+import { loadProfilKeuangan } from '../utils/storage'
+import { loadWallets } from '../utils/walletStorage'
 
 export const STORAGE_KEY_TABUNGAN = 'fondasiku_tabungan'
+
+export type SiklusTabungan = 'mingguan' | 'bulanan'
+
+const HARI_SETOR_OPTIONS = [
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+  'Minggu',
+] as const
 
 export interface TabunganItem {
   id: string
   nama: string
+  siklus: SiklusTabungan
   targetNominal: number | null
+  nominalSetoran: number | null
+  hariSetor: string
   tanggalSetor: number
   createdAt: string
 }
@@ -54,10 +71,23 @@ function loadTabungan(): TabunganItem[] {
           ? Math.round(row.targetNominal)
           : null
 
+      const nominalSetoranVal =
+        typeof row.nominalSetoran === 'number' &&
+        Number.isFinite(row.nominalSetoran) &&
+        row.nominalSetoran > 0
+          ? Math.round(row.nominalSetoran)
+          : null
+
       list.push({
         id: row.id,
         nama,
+        siklus: row.siklus === 'mingguan' ? 'mingguan' : 'bulanan',
         targetNominal: targetVal,
+        nominalSetoran: nominalSetoranVal,
+        hariSetor:
+          typeof row.hariSetor === 'string' && row.hariSetor.trim()
+            ? row.hariSetor.trim()
+            : 'Senin',
         tanggalSetor: clampTanggalSetor(row.tanggalSetor),
         createdAt:
           typeof row.createdAt === 'string' ? row.createdAt : new Date().toISOString(),
@@ -85,13 +115,49 @@ function createTabunganId(): string {
   return `t-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
+function hitungEstimasiSetorOtomatis(siklus: SiklusTabungan): number {
+  const wallets = loadWallets()
+  const rolloverWallets = wallets.filter((w) => w.isRollover)
+  const sumberDompet = rolloverWallets.length > 0 ? rolloverWallets : wallets
+  const totalSaldoDompetUtama = sumberDompet.reduce((sum, w) => sum + w.saldoAwal, 0)
+
+  let totalKewajiban = 0
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const rawCicilan = window.localStorage.getItem('fondasiku_cicilan')
+      const parsed: unknown = rawCicilan ? JSON.parse(rawCicilan) : []
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (item && typeof item === 'object') {
+            const nom = Number((item as Record<string, unknown>).nominalPerBulan ?? 0)
+            if (Number.isFinite(nom) && nom > 0) totalKewajiban += nom
+          }
+        }
+      }
+    } catch {
+      totalKewajiban = 0
+    }
+  }
+
+  const profil = loadProfilKeuangan()
+  const hasilSkala = hitungSkala(profil.nominalPemasukan, profil.siklus)
+  const kebutuhanPos = hasilSkala.alokasi.find((a) => a.id === 'kebutuhan')
+  const estimasiKebutuhan = kebutuhanPos ? kebutuhanPos.nominal : 0
+
+  const sisaDana = Math.max(0, totalSaldoDompetUtama - totalKewajiban - estimasiKebutuhan)
+  return siklus === 'mingguan' ? Math.floor(sisaDana / 4) : sisaDana
+}
+
 export function Tabungan() {
   const [tabunganList, setTabunganList] = useState<TabunganItem[]>(() => loadTabungan())
   const [modalOpen, setModalOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<TabunganItem | null>(null)
 
   const [namaTabungan, setNamaTabungan] = useState('')
+  const [siklus, setSiklus] = useState<SiklusTabungan>('bulanan')
   const [targetNominal, setTargetNominal] = useState('')
+  const [nominalSetoran, setNominalSetoran] = useState('')
+  const [hariSetor, setHariSetor] = useState<string>('Senin')
   const [tanggalSetor, setTanggalSetor] = useState('1')
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -106,7 +172,10 @@ export function Tabungan() {
 
   const handleOpenModal = () => {
     setNamaTabungan('')
+    setSiklus('bulanan')
     setTargetNominal('')
+    setNominalSetoran('')
+    setHariSetor('Senin')
     setTanggalSetor('1')
     setFormError(null)
     setModalOpen(true)
@@ -121,12 +190,16 @@ export function Tabungan() {
     }
 
     const parsedTarget = parseDigits(targetNominal)
+    const parsedSetoran = parsedTarget > 0 ? parseDigits(nominalSetoran) : 0
     const parsedTanggal = clampTanggalSetor(tanggalSetor)
 
     const nextItem: TabunganItem = {
       id: createTabunganId(),
       nama: trimmedName,
+      siklus,
       targetNominal: parsedTarget > 0 ? parsedTarget : null,
+      nominalSetoran: parsedTarget > 0 && parsedSetoran > 0 ? parsedSetoran : null,
+      hariSetor,
       tanggalSetor: parsedTanggal,
       createdAt: new Date().toISOString(),
     }
@@ -219,9 +292,20 @@ export function Tabungan() {
                       className="text-[var(--brick-blue)]"
                     />
                     <span className="tabular-nums">
-                      Setor tiap tanggal {item.tanggalSetor}
+                      {item.siklus === 'mingguan'
+                        ? `Setor tiap hari ${item.hariSetor}`
+                        : `Setor tiap tanggal ${item.tanggalSetor}`}
                     </span>
                   </p>
+                  {item.targetNominal === null ? (
+                    <p className="mt-1 tabular-nums text-[12px] font-bold text-[var(--brick-green)]">
+                      Estimasi Setor: {formatRupiah(hitungEstimasiSetorOtomatis(item.siklus))} / {item.siklus === 'mingguan' ? 'minggu' : 'bulan'}
+                    </p>
+                  ) : item.nominalSetoran !== null ? (
+                    <p className="mt-1 tabular-nums text-[12px] font-bold text-[var(--brick-blue)]">
+                      Setoran: {formatRupiah(item.nominalSetoran)} / {item.siklus === 'mingguan' ? 'minggu' : 'bulan'}
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="shrink-0 text-right">
@@ -300,6 +384,78 @@ export function Tabungan() {
               </div>
 
               <div>
+                <label className="block text-[12px] font-bold text-[var(--text-strong)]">
+                  Siklus Setoran
+                </label>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSiklus('mingguan')}
+                    className={`lego-snap rounded-[12px] border py-2 text-[13px] font-bold cursor-pointer ${
+                      siklus === 'mingguan'
+                        ? 'bg-[var(--brick-blue)] text-white border-black/15'
+                        : 'bg-[var(--surface-2)] text-[var(--text-muted)] border-[var(--border)]'
+                    }`}
+                  >
+                    Mingguan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSiklus('bulanan')}
+                    className={`lego-snap rounded-[12px] border py-2 text-[13px] font-bold cursor-pointer ${
+                      siklus === 'bulanan'
+                        ? 'bg-[var(--brick-blue)] text-white border-black/15'
+                        : 'bg-[var(--surface-2)] text-[var(--text-muted)] border-[var(--border)]'
+                    }`}
+                  >
+                    Bulanan
+                  </button>
+                </div>
+              </div>
+
+              {siklus === 'mingguan' ? (
+                <div>
+                  <label
+                    htmlFor="tabungan-hari"
+                    className="block text-[12px] font-bold text-[var(--text-strong)]"
+                  >
+                    Hari Setor
+                  </label>
+                  <select
+                    id="tabungan-hari"
+                    value={hariSetor}
+                    onChange={(e) => setHariSetor(e.target.value)}
+                    className="mt-1.5 w-full rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[14px] font-semibold text-[var(--text-strong)] focus:border-[var(--brick-blue)] focus:bg-[var(--surface)] focus:outline-none cursor-pointer"
+                  >
+                    {HARI_SETOR_OPTIONS.map((hari) => (
+                      <option key={hari} value={hari}>
+                        {hari}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div>
+                  <label
+                    htmlFor="tabungan-tanggal"
+                    className="block text-[12px] font-bold text-[var(--text-strong)]"
+                  >
+                    Tanggal Setor
+                  </label>
+                  <input
+                    id="tabungan-tanggal"
+                    type="number"
+                    min={1}
+                    max={31}
+                    value={tanggalSetor}
+                    onChange={(e) => setTanggalSetor(e.target.value)}
+                    placeholder="Tanggal 1 - 31"
+                    className="tabular-nums mt-1.5 w-full rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[14px] font-semibold text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:border-[var(--brick-blue)] focus:bg-[var(--surface)] focus:outline-none"
+                  />
+                </div>
+              )}
+
+              <div>
                 <label
                   htmlFor="tabungan-target"
                   className="flex items-center justify-between text-[12px] font-bold text-[var(--text-strong)]"
@@ -323,6 +479,9 @@ export function Tabungan() {
                     onChange={(e) => {
                       const digits = e.target.value.replace(/\D/g, '')
                       setTargetNominal(digits)
+                      if (!digits || Number(digits) <= 0) {
+                        setNominalSetoran('')
+                      }
                     }}
                     placeholder="Kosongkan jika tanpa target"
                     className="tabular-nums w-full bg-transparent text-[14px] font-bold text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:outline-none"
@@ -330,24 +489,39 @@ export function Tabungan() {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="tabungan-tanggal"
-                  className="block text-[12px] font-bold text-[var(--text-strong)]"
-                >
-                  Tanggal Setor
-                </label>
-                <input
-                  id="tabungan-tanggal"
-                  type="number"
-                  min={1}
-                  max={31}
-                  value={tanggalSetor}
-                  onChange={(e) => setTanggalSetor(e.target.value)}
-                  placeholder="Tanggal 1 - 31"
-                  className="tabular-nums mt-1.5 w-full rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[14px] font-semibold text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:border-[var(--brick-blue)] focus:bg-[var(--surface)] focus:outline-none"
-                />
-              </div>
+              {parseDigits(targetNominal) > 0 ? (
+                <div>
+                  <label
+                    htmlFor="tabungan-setoran"
+                    className="flex items-center justify-between text-[12px] font-bold text-[var(--text-strong)]"
+                  >
+                    <span>Nominal Setoran (opsional)</span>
+                    {parseDigits(nominalSetoran) > 0 && (
+                      <span className="tabular-nums text-[var(--brick-blue)]">
+                        {formatRupiah(parseDigits(nominalSetoran))}
+                      </span>
+                    )}
+                  </label>
+                  <div className="mt-1.5 flex items-center rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 focus-within:border-[var(--brick-blue)] focus-within:bg-[var(--surface)]">
+                    <span className="mr-1.5 text-[14px] font-bold text-[var(--text-muted)]">
+                      Rp
+                    </span>
+                    <input
+                      id="tabungan-setoran"
+                      type="text"
+                      inputMode="numeric"
+                      value={nominalSetoran}
+                      onChange={(e) => setNominalSetoran(e.target.value.replace(/\D/g, ''))}
+                      placeholder="0"
+                      className="tabular-nums w-full bg-transparent text-[14px] font-bold text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[11px] font-semibold text-[var(--text-muted)]">
+                  Tanpa target: nominal setoran akan dihitung otomatis oleh sistem.
+                </p>
+              )}
 
               {formError && (
                 <p className="rounded-[10px] bg-[var(--brick-danger)]/10 px-3 py-2 text-[12px] font-bold text-[var(--brick-danger)]">

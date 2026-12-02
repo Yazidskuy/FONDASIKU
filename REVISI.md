@@ -100,3 +100,18 @@
 | `fondasiku:profil:v1` | Fase 2 | `ProfilKeuangan` (kondisi, pemasukan utama, siklus, sisa uang/hari transisi) |
 | `fondasiku_wallets` | Fase 3 | Array `Dompet[]` (maks 10 akun, saldo awal, dan 1 Penerima Rollover) |
 | `fondasiku_cicilan` | Fase 4 | Array `CicilanItem[]` (nama, total pinjaman, nominal/bulan, tenor, sisa pokok, sisa tenor) |
+| `fondasiku_tabungan` | Fase 5 & Revisi | Array `TabunganItem[]` (nama, siklus mingguan/bulanan, target opsional, setoran, hari/tanggal setor) |
+| `fondasiku_mutasi` | Fase 6 & Revisi | Array `MutasiItem[]` (tipe, nominal, kategori, dompet, catatan, waktu) |
+
+---
+
+## Ringkasan Fase 11, Fase 12, dan Fase Revisi (`v2.2` – `v2.4`)
+
+- **Fase 11 (`v2.2`) — Backup JSON & Ekspor CSV**
+  - [ProfileScreen.tsx](file:///D:/Projects/FONDASIKU/src/components/ProfileScreen.tsx): Section **Manajemen Data** dengan tombol **Backup Data (JSON)**, **Restore Data (JSON)** (validasi + reload), dan **Ekspor ke CSV** untuk Riwayat Mutasi.
+- **Fase 12 (`v2.3`) — PWA & Offline Support**
+  - `public/manifest.json`, `public/sw.js`, `public/icon-192.png`, `public/icon-512.png`, `index.html` (meta PWA/iOS & link manifest), dan `src/main.tsx` (registrasi Service Worker di production & unregister di dev).
+- **Fase Revisi (`v2.4`) — Sinkronisasi Antar Halaman & Perbaikan**
+  - [ProfileScreen.tsx](file:///D:/Projects/FONDASIKU/src/components/ProfileScreen.tsx), [finance.ts](file:///D:/Projects/FONDASIKU/src/types/finance.ts), [storage.ts](file:///D:/Projects/FONDASIKU/src/utils/storage.ts), [App.tsx](file:///D:/Projects/FONDASIKU/src/App.tsx): Pilihan Bank/Dompet Pemasukan Utama (termasuk input nama kustom) + tombol **Simpan Profil** yang otomatis membuat/memperbarui dompet sebagai Penerima Rollover dengan saldo dari pemasukan utama dan menyinkronkan ke Dompet & Beranda.
+  - [Tabungan.tsx](file:///D:/Projects/FONDASIKU/src/pages/Tabungan.tsx): Pilihan siklus **Mingguan** (Hari Setor Senin–Minggu) / **Bulanan** (Tanggal Setor 1–31), serta perhitungan otomatis nominal setoran untuk tabungan tanpa target.
+  - [Riwayat.tsx](file:///D:/Projects/FONDASIKU/src/pages/Riwayat.tsx): Alert pengeluaran saat melebihi Batas Aman Harian, serta pengembalian saldo dompet otomatis saat transaksi dihapus.

@@ -10,8 +10,11 @@ import {
   PercentIcon,
   SlidersHorizontalIcon,
   UploadSimpleIcon,
+  WalletIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react'
+import { addWallet, loadWallets, saveWallets, setRolloverWallet } from '../utils/walletStorage'
+import type { TipeDompet } from '../types/wallet'
 import type {
   KondisiKeuangan,
   ProfilKeuangan,
@@ -35,6 +38,25 @@ const ALLOCATION_BADGE_COLORS: Record<'blue' | 'orange' | 'green' | 'yellow', st
   orange: 'bg-[var(--brick-orange)] text-white',
   green: 'bg-[var(--brick-green)] text-white',
   yellow: 'bg-[var(--brick-yellow)] text-[var(--text-strong)]',
+}
+
+const PRESET_DOMPET_PEMASUKAN = [
+  'BCA',
+  'BRI',
+  'Mandiri',
+  'BNI',
+  'SeaBank',
+  'GoPay',
+  'OVO',
+  'DANA',
+  'Cash',
+] as const
+
+function inferTipeDompet(nama: string): TipeDompet {
+  const lower = nama.trim().toLowerCase()
+  if (lower === 'cash' || lower === 'tunai') return 'cash'
+  if (['gopay', 'ovo', 'dana', 'shopeepay', 'linkaja'].includes(lower)) return 'ewallet'
+  return 'bank'
 }
 
 const BACKUP_STORAGE_KEYS = [
@@ -110,6 +132,8 @@ export function ProfileScreen({ profil, onUpdateProfil, onShowNotice }: ProfileS
   };
 
   const [pemasukanSebelumnya, setPemasukanSebelumnya] = useState<number>(profil.nominalPemasukan)
+  const [isCustomBank, setIsCustomBank] = useState<boolean>(false)
+  const [customBankName, setCustomBankName] = useState<string>('')
   const restoreInputRef = useRef<HTMLInputElement | null>(null)
 
   const handleBackupJson = () => {
@@ -227,11 +251,98 @@ export function ProfileScreen({ profil, onUpdateProfil, onShowNotice }: ProfileS
   const handleKondisiChange = (kondisi: KondisiKeuangan) => commitChange({ kondisi })
   const handleSiklusChange = (siklus: SiklusPenghasilan) => commitChange({ siklus })
 
+  const syncDompetPemasukan = (namaBank: string, nominalOverride?: number) => {
+    const trimmed = namaBank.trim()
+    if (!trimmed) return
+
+    const nominalSaldo =
+      nominalOverride ??
+      (profil.nominalPemasukan > 0
+        ? profil.nominalPemasukan
+        : profil.kondisi === 'transisi'
+          ? profil.sisaUangTransisi
+          : 0)
+
+    const existingWallets = loadWallets()
+    const matched = existingWallets.find(
+      (w) => w.nama.trim().toLowerCase() === trimmed.toLowerCase(),
+    )
+
+    if (!matched) {
+      const updated = addWallet(existingWallets, {
+        nama: trimmed,
+        tipe: inferTipeDompet(trimmed),
+        saldoAwal: nominalSaldo,
+        isRollover: true,
+      })
+      saveWallets(updated)
+      window.dispatchEvent(new Event('storage'))
+      onShowNotice(
+        `Dompet "${trimmed}" dibuat (${formatRupiah(nominalSaldo)}) & diatur sebagai Penerima Rollover!`,
+      )
+      return
+    }
+
+    let nextWallets = existingWallets
+    let changed = false
+
+    if (matched.saldoAwal === 0 && nominalSaldo > 0) {
+      nextWallets = nextWallets.map((w) =>
+        w.id === matched.id
+          ? { ...w, saldoAwal: nominalSaldo, updatedAt: new Date().toISOString() }
+          : w,
+      )
+      changed = true
+    }
+
+    if (!matched.isRollover) {
+      nextWallets = setRolloverWallet(nextWallets, matched.id, true)
+      changed = true
+    }
+
+    if (changed) {
+      saveWallets(nextWallets)
+      window.dispatchEvent(new Event('storage'))
+      onShowNotice(
+        `Dompet "${matched.nama}" diperbarui (${formatRupiah(
+          matched.saldoAwal === 0 && nominalSaldo > 0 ? nominalSaldo : matched.saldoAwal,
+        )}) & diatur sebagai Penerima Rollover!`,
+      )
+    } else {
+      onShowNotice(`Profil & dompet "${matched.nama}" tersimpan!`)
+    }
+  }
+
+  const handleDompetPemasukanChange = (value: string) => {
+    if (value === '__CUSTOM__') {
+      setIsCustomBank(true)
+      return
+    }
+    setIsCustomBank(false)
+    setCustomBankName('')
+    commitChange({ dompetPemasukan: value })
+  }
+
+  const handleSimpanProfil = () => {
+    const namaBank = (isCustomBank ? customBankName : (profil.dompetPemasukan ?? '')).trim()
+    commitChange({ dompetPemasukan: namaBank })
+    if (namaBank) {
+      setIsCustomBank(false)
+      setCustomBankName('')
+      syncDompetPemasukan(namaBank)
+      return
+    }
+    onShowNotice('Profil keuangan berhasil disimpan!')
+  }
+
   const handlePemasukanChange = (raw: string) => {
     const nilaiBaru = parseDigitsInput(raw)
     if (nilaiBaru !== profil.nominalPemasukan) {
       setPemasukanSebelumnya(profil.nominalPemasukan)
       commitChange({ nominalPemasukan: nilaiBaru })
+      if (nilaiBaru > 0 && profil.dompetPemasukan) {
+        syncDompetPemasukan(profil.dompetPemasukan)
+      }
     }
   }
 
@@ -330,6 +441,52 @@ export function ProfileScreen({ profil, onUpdateProfil, onShowNotice }: ProfileS
           </div>
         </div>
 
+        {/* b2. Pilihan Bank / Dompet Penerima Pemasukan Utama */}
+        <div>
+          <label htmlFor="select-dompet-pemasukan" className="block text-[12px] font-bold text-[var(--text-strong)]">
+            Bank / Dompet Pemasukan Utama
+          </label>
+          <div className="mt-1.5 flex items-center rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 focus-within:border-[var(--brick-blue)] focus-within:bg-[var(--surface)]">
+            <WalletIcon weight="fill" size={18} className="mr-2 shrink-0 text-[var(--brick-blue)]" />
+            <select
+              id="select-dompet-pemasukan"
+              value={isCustomBank ? '__CUSTOM__' : (profil.dompetPemasukan ?? '')}
+              onChange={(e) => handleDompetPemasukanChange(e.target.value)}
+              className="w-full bg-transparent text-[14px] font-bold text-[var(--text-strong)] focus:outline-none cursor-pointer"
+            >
+              <option value="">-- Pilih Bank / Dompet --</option>
+              {Array.from(
+                new Set([
+                  ...PRESET_DOMPET_PEMASUKAN,
+                  ...loadWallets().map((w) => w.nama),
+                  ...(profil.dompetPemasukan ? [profil.dompetPemasukan] : []),
+                ]),
+              ).map((nama) => (
+                <option key={nama} value={nama}>
+                  {nama}
+                </option>
+              ))}
+              <option value="__CUSTOM__">+ Isi Nama Bank / Dompet Sendiri...</option>
+            </select>
+          </div>
+          {isCustomBank && (
+            <div className="mt-2 flex items-center rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 focus-within:border-[var(--brick-blue)] focus-within:bg-[var(--surface)]">
+              <input
+                id="input-custom-dompet"
+                type="text"
+                maxLength={32}
+                value={customBankName}
+                onChange={(e) => setCustomBankName(e.target.value)}
+                placeholder="Ketik nama bank/dompet (misal: Bank Jago, BSI)"
+                className="w-full bg-transparent text-[13px] font-bold text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              />
+            </div>
+          )}
+          <p className="mt-1 text-[11px] font-medium text-[var(--text-muted)]">
+            Klik Simpan Profil untuk memasukkan dompet ke halaman Dompet (saldo Rp0) sebagai Penerima Rollover.
+          </p>
+        </div>
+
         {/* c. Pilihan Siklus */}
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-strong)]">Siklus Penghasilan</label>
@@ -358,6 +515,11 @@ export function ProfileScreen({ profil, onUpdateProfil, onShowNotice }: ProfileS
             </button>
           </div>
         </div>
+
+        <BrickButton variant="primary" onClick={handleSimpanProfil} className="w-full">
+          <CheckCircleIcon weight="fill" size={18} />
+          <span>Simpan Profil</span>
+        </BrickButton>
       </BrickCard>
 
       {/* 4. PENGATURAN AI (JOJO) */}

@@ -28,6 +28,14 @@ export function App() {
     saveWallets(wallets)
   }, [wallets])
 
+  useEffect(() => {
+    const syncWalletsFromStorage = () => {
+      setWallets(loadWallets())
+    }
+    window.addEventListener('storage', syncWalletsFromStorage)
+    return () => window.removeEventListener('storage', syncWalletsFromStorage)
+  }, [])
+
   const handleLoadingDone = useCallback(() => {
     setIsLoading(false)
   }, [])

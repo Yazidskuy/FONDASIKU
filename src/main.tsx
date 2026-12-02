@@ -11,8 +11,16 @@ createRoot(document.getElementById('root')!).render(
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Abaikan jika browser atau lingkungan tidak mendukung registrasi Service Worker.
-    })
+    if (import.meta.env.PROD) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Abaikan jika browser atau lingkungan tidak mendukung registrasi Service Worker.
+      })
+    } else {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) {
+          registration.unregister()
+        }
+      })
+    }
   })
 }

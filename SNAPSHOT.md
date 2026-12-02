@@ -1,11 +1,11 @@
 # STATE SNAPSHOT — FONDASIKU
 
-- **Versi Proyek**: `2.3.0` (**Versi 2.3** — Fase 12: PWA & Offline App Shell)
+- **Versi Proyek**: `2.4.0` (**Versi 2.4** — Fase Revisi: Sinkronisasi Antar Halaman & Logika Tabungan/Alert)
 - **Tanggal Update**: `2026-12-02`
 - **Lokasi Proyek**: `D:\Projects\FONDASIKU`
 - **Repository GitHub**: `https://github.com/Yazidskuy/FONDASIKU` (`branch: main`)
 - **AI Pengerja Terakhir**: **Antigravity (Gemini 4 Hydrogen Medium)**
-- **Total Pengerjaan di AI Ini**: **11 kali** (`v1.0` s/d `v2.0`, `v2.2` s/d `v2.3`)
+- **Total Pengerjaan di AI Ini**: **12 kali** (`v1.0` s/d `v2.0`, `v2.2` s/d `v2.4`)
 - **Design Token Versi**: `LEGO-FROZEN-v1` (seluruh token warna, radius, stud, shadow, gloss, snap, tipografi Plus Jakarta Sans/Inter, dan ikon Phosphor Fill sesuai Bagian 3).
 
 ## Riwayat Pengerjaan AI
@@ -24,6 +24,7 @@
 | 11 | `v2.1` | Cline (Gemini 3.5 Flash) | 2026-12-01 | Fase 10: Sinkronisasi Saldo otomatis antara Riwayat Mutasi, Beranda, dan Dompet. |
 | 12 | `v2.2` | Antigravity (Gemini 4 Hydrogen Medium) | 2026-12-02 | Fase 11: Section Manajemen Data di `ProfileScreen.tsx` — Backup Data (JSON), Restore Data (JSON), dan Ekspor ke CSV (Riwayat Mutasi). |
 | 13 | `v2.3` | Antigravity (Gemini 4 Hydrogen Medium) | 2026-12-02 | Fase 12: Konfigurasi PWA (`public/manifest.json`, `public/sw.js`, ikon `192x192` & `512x512` LEGO, meta tag iOS & manifest di `index.html`, dan registrasi Service Worker di `src/main.tsx`). |
+| 14 | `v2.4` | Antigravity (Gemini 4 Hydrogen Medium) | 2026-12-02 | Fase Revisi: Sinkronisasi Bank/Dompet Pemasukan Utama ke `fondasiku_wallets` (Rollover), Siklus Tabungan (Mingguan/Bulanan) + estimasi setor otomatis tanpa target, dan Alert Pengeluaran melebihi Batas Aman Harian di `Riwayat`. |
 
 ## Stack Aktual
 - **Frontend**: React `^19.3.1` + Vite `^8.4.0` + TypeScript `~7.0.2` + Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)
@@ -69,9 +70,9 @@
 - **Fase 10**: Sinkronisasi Saldo otomatis
 - **Fase 11**: Section Manajemen Data di `ProfileScreen.tsx` (Backup Data JSON seluruh key `localStorage` FONDASIKU, Restore Data JSON + validasi & reload, dan Ekspor ke CSV untuk Riwayat Mutasi)
 - **Fase 12**: Konfigurasi PWA lengkap (`public/manifest.json`, `public/sw.js`, ikon LEGO `icon-192.png` & `icon-512.png`, meta tag iOS & link manifest di `index.html`, serta registrasi Service Worker di `src/main.tsx`)
+- **Fase Revisi (`v2.4`)**: Sinkronisasi Bank/Dompet Pemasukan Utama ke `fondasiku_wallets` (auto-create saldo Rp0 + Rollover), Siklus Tabungan (Mingguan/Bulanan) & kalkulasi otomatis tabungan tanpa target, serta Alert Pengeluaran melebihi Batas Aman Harian di `Riwayat.tsx`
 
 ## Fitur WIP / Belum Dibangun (TODO)
-- [ ] Dukungan siklus mingguan/bulanan dan Tabungan Bersama vs Pribadi (nominal otomatis dari sisa) di halaman `Tabungan`
 - [ ] Kewajiban Rutin non-cicilan & jadwal perminggu/perbulan
 - [ ] Filter tanggal/akun lanjutan di `Riwayat`
 

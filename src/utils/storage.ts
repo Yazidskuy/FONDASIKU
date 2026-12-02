@@ -54,6 +54,8 @@ export function loadProfilKeuangan(): ProfilKeuangan {
         1,
         toSafeNonNegativeInt(data.sisaHariTransisi, defaults.sisaHariTransisi),
       ),
+      dompetPemasukan:
+        typeof data.dompetPemasukan === 'string' ? data.dompetPemasukan : '',
       updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : defaults.updatedAt,
     }
   } catch {

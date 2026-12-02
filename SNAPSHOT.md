@@ -1,11 +1,11 @@
 # STATE SNAPSHOT — FONDASIKU
 
-- **Versi Proyek**: `2.2.0` (**Versi 2.2** — Fase 11: Backup JSON & Ekspor Data)
+- **Versi Proyek**: `2.3.0` (**Versi 2.3** — Fase 12: PWA & Offline App Shell)
 - **Tanggal Update**: `2026-12-02`
 - **Lokasi Proyek**: `D:\Projects\FONDASIKU`
 - **Repository GitHub**: `https://github.com/Yazidskuy/FONDASIKU` (`branch: main`)
 - **AI Pengerja Terakhir**: **Antigravity (Gemini 4 Hydrogen Medium)**
-- **Total Pengerjaan di AI Ini**: **10 kali** (`v1.0` s/d `v2.0`, `v2.2`)
+- **Total Pengerjaan di AI Ini**: **11 kali** (`v1.0` s/d `v2.0`, `v2.2` s/d `v2.3`)
 - **Design Token Versi**: `LEGO-FROZEN-v1` (seluruh token warna, radius, stud, shadow, gloss, snap, tipografi Plus Jakarta Sans/Inter, dan ikon Phosphor Fill sesuai Bagian 3).
 
 ## Riwayat Pengerjaan AI
@@ -23,7 +23,7 @@
 | 10 | `v2.0` | Antigravity (Gemini 3.5 Flash) | 2026-11-30 | Fase 9: Jojo AI berfungsi penuh dengan model Gemini 3.5 Flash. |
 | 11 | `v2.1` | Cline (Gemini 3.5 Flash) | 2026-12-01 | Fase 10: Sinkronisasi Saldo otomatis antara Riwayat Mutasi, Beranda, dan Dompet. |
 | 12 | `v2.2` | Antigravity (Gemini 4 Hydrogen Medium) | 2026-12-02 | Fase 11: Section Manajemen Data di `ProfileScreen.tsx` — Backup Data (JSON), Restore Data (JSON), dan Ekspor ke CSV (Riwayat Mutasi). |
-| 13 | `v2.3` | — | — | Fase 12: PWA (belum dimulai). |
+| 13 | `v2.3` | Antigravity (Gemini 4 Hydrogen Medium) | 2026-12-02 | Fase 12: Konfigurasi PWA (`public/manifest.json`, `public/sw.js`, ikon `192x192` & `512x512` LEGO, meta tag iOS & manifest di `index.html`, dan registrasi Service Worker di `src/main.tsx`). |
 
 ## Stack Aktual
 - **Frontend**: React `^19.3.1` + Vite `^8.4.0` + TypeScript `~7.0.2` + Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)
@@ -68,12 +68,12 @@
 
 - **Fase 10**: Sinkronisasi Saldo otomatis
 - **Fase 11**: Section Manajemen Data di `ProfileScreen.tsx` (Backup Data JSON seluruh key `localStorage` FONDASIKU, Restore Data JSON + validasi & reload, dan Ekspor ke CSV untuk Riwayat Mutasi)
+- **Fase 12**: Konfigurasi PWA lengkap (`public/manifest.json`, `public/sw.js`, ikon LEGO `icon-192.png` & `icon-512.png`, meta tag iOS & link manifest di `index.html`, serta registrasi Service Worker di `src/main.tsx`)
 
 ## Fitur WIP / Belum Dibangun (TODO)
 - [ ] Dukungan siklus mingguan/bulanan dan Tabungan Bersama vs Pribadi (nominal otomatis dari sisa) di halaman `Tabungan`
 - [ ] Kewajiban Rutin non-cicilan & jadwal perminggu/perbulan
 - [ ] Filter tanggal/akun lanjutan di `Riwayat`
-- [ ] Konfigurasi PWA (`manifest.webmanifest` & service worker)
 
 ## Known Bugs / Catatan Lingkungan
 - Node.js (`v26.13.1`) dan npm (`11.20.0`) terpasang di `E:\NodeJs\` (belum ada di `PATH` default Windows pada beberapa sesi shell lama).

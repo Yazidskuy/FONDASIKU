@@ -1,11 +1,11 @@
 # STATE SNAPSHOT — FONDASIKU
 
-- **Versi Proyek**: `2.1.0` (**Versi 2.1** — Fase 10: Sinkronisasi Saldo)
-- **Tanggal Update**: `2026-12-01`
+- **Versi Proyek**: `2.2.0` (**Versi 2.2** — Fase 11: Backup JSON & Ekspor Data)
+- **Tanggal Update**: `2026-12-02`
 - **Lokasi Proyek**: `D:\Projects\FONDASIKU`
 - **Repository GitHub**: `https://github.com/Yazidskuy/FONDASIKU` (`branch: main`)
-- **AI Pengerja Terakhir**: **Cline (Senior Frontend Engineer)**
-- **Total Pengerjaan di AI Ini**: **1 kali** (`v2.1`)
+- **AI Pengerja Terakhir**: **Antigravity (Gemini 4 Hydrogen Medium)**
+- **Total Pengerjaan di AI Ini**: **10 kali** (`v1.0` s/d `v2.0`, `v2.2`)
 - **Design Token Versi**: `LEGO-FROZEN-v1` (seluruh token warna, radius, stud, shadow, gloss, snap, tipografi Plus Jakarta Sans/Inter, dan ikon Phosphor Fill sesuai Bagian 3).
 
 ## Riwayat Pengerjaan AI
@@ -21,8 +21,8 @@
 | 8 | `v1.7` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 7: Chat UI & Gemini API integration (pre‑beta). |
 | 9 | `v1.8` | Antigravity (Gemini 4 Hydrogen High) | 2026-11-30 | Fase 8: Penyempurnaan UI, optimasi performa, persiapan AI. |
 | 10 | `v2.0` | Antigravity (Gemini 3.5 Flash) | 2026-11-30 | Fase 9: Jojo AI berfungsi penuh dengan model Gemini 3.5 Flash. |
-| 11 | `v2.1` | Cline (Gemini 3.5 Flash) | 2026-12-01 | Fase 10: Sinkronisasi Saldo (Selesai). |
-| 12 | `v2.2` | — | — | Fase 11: Backup JSON (belum dimulai). |
+| 11 | `v2.1` | Cline (Gemini 3.5 Flash) | 2026-12-01 | Fase 10: Sinkronisasi Saldo otomatis antara Riwayat Mutasi, Beranda, dan Dompet. |
+| 12 | `v2.2` | Antigravity (Gemini 4 Hydrogen Medium) | 2026-12-02 | Fase 11: Section Manajemen Data di `ProfileScreen.tsx` — Backup Data (JSON), Restore Data (JSON), dan Ekspor ke CSV (Riwayat Mutasi). |
 | 13 | `v2.3` | — | — | Fase 12: PWA (belum dimulai). |
 
 ## Stack Aktual
@@ -66,11 +66,13 @@
 - **Fase 5**: Halaman Tabungan (`src/pages/Tabungan.tsx`) lengkap dengan array state, modal Tambah Tabungan, modal konfirmasi Hapus kustom LEGO, dan persistensi `localStorage` (`fondasiku_tabungan`)
 - **Fase 6**: Halaman Riwayat (`src/pages/Riwayat.tsx`) pada tab paling kanan BottomNav, Catat Transaksi (Pemasukan/Pengeluaran/Bonus, kategori, pilih dompet dari `fondasiku_wallets`, catatan), daftar urut terbaru, filter (Semua/Pemasukan/Pengeluaran), modal hapus kustom LEGO, dan `localStorage` (`fondasiku_mutasi`)
 
+- **Fase 10**: Sinkronisasi Saldo otomatis
+- **Fase 11**: Section Manajemen Data di `ProfileScreen.tsx` (Backup Data JSON seluruh key `localStorage` FONDASIKU, Restore Data JSON + validasi & reload, dan Ekspor ke CSV untuk Riwayat Mutasi)
+
 ## Fitur WIP / Belum Dibangun (TODO)
 - [ ] Dukungan siklus mingguan/bulanan dan Tabungan Bersama vs Pribadi (nominal otomatis dari sisa) di halaman `Tabungan`
 - [ ] Kewajiban Rutin non-cicilan & jadwal perminggu/perbulan
-- [ ] Filter tanggal/akun lanjutan di `Riwayat`, Ekspor Excel/CSV, dan Backup/Restore JSON
-- [ ] Integrasi Gemini API untuk Jojo + ekstraksi transaksi dari bahasa sehari-hari + fallback lokal offline
+- [ ] Filter tanggal/akun lanjutan di `Riwayat`
 - [ ] Konfigurasi PWA (`manifest.webmanifest` & service worker)
 
 ## Known Bugs / Catatan Lingkungan

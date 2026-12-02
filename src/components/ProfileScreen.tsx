@@ -1,11 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   CalendarBlankIcon,
   CheckCircleIcon,
   CurrencyCircleDollarIcon,
+  DatabaseIcon,
+  DownloadSimpleIcon,
+  FileCsvIcon,
   HourglassHighIcon,
   PercentIcon,
   SlidersHorizontalIcon,
+  UploadSimpleIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react'
 import type {
@@ -31,6 +35,41 @@ const ALLOCATION_BADGE_COLORS: Record<'blue' | 'orange' | 'green' | 'yellow', st
   orange: 'bg-[var(--brick-orange)] text-white',
   green: 'bg-[var(--brick-green)] text-white',
   yellow: 'bg-[var(--brick-yellow)] text-[var(--text-strong)]',
+}
+
+const BACKUP_STORAGE_KEYS = [
+  'fondasiku:profil:v1',
+  'fondasiku_wallets',
+  'fondasiku_cicilan',
+  'fondasiku_tabungan',
+  'fondasiku_mutasi',
+] as const
+
+const RESTORE_KEY_ALIASES: Record<string, (typeof BACKUP_STORAGE_KEYS)[number]> = {
+  'fondasiku:profil:v1': 'fondasiku:profil:v1',
+  fondasiku_profil: 'fondasiku:profil:v1',
+  fondasiku_wallets: 'fondasiku_wallets',
+  fondasiku_cicilan: 'fondasiku_cicilan',
+  fondasiku_tabungan: 'fondasiku_tabungan',
+  fondasiku_mutasi: 'fondasiku_mutasi',
+  fondasiku_riwayat: 'fondasiku_mutasi',
+}
+
+function escapeCsvCell(value: unknown): string {
+  const str = typeof value === 'string' ? value : String(value ?? '')
+  return `"${str.replace(/"/g, '""')}"`
+}
+
+function triggerFileDownload(content: string, filename: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
 }
 
 function parseDigitsInput(raw: string): number {
@@ -71,6 +110,111 @@ export function ProfileScreen({ profil, onUpdateProfil, onShowNotice }: ProfileS
   };
 
   const [pemasukanSebelumnya, setPemasukanSebelumnya] = useState<number>(profil.nominalPemasukan)
+  const restoreInputRef = useRef<HTMLInputElement | null>(null)
+
+  const handleBackupJson = () => {
+    try {
+      const payloadData: Record<string, unknown> = {}
+      for (const key of BACKUP_STORAGE_KEYS) {
+        const raw = window.localStorage.getItem(key)
+        if (raw === null) continue
+        try {
+          payloadData[key] = JSON.parse(raw)
+        } catch {
+          payloadData[key] = raw
+        }
+      }
+
+      const backupPayload = {
+        app: 'FONDASIKU',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: payloadData,
+      }
+      const dateTag = new Date().toISOString().slice(0, 10)
+      triggerFileDownload(
+        JSON.stringify(backupPayload, null, 2),
+        `fondasiku-backup-${dateTag}.json`,
+        'application/json;charset=utf-8',
+      )
+      onShowNotice('Backup JSON berhasil diunduh!')
+    } catch {
+      onShowNotice('Gagal membuat file backup JSON.')
+    }
+  }
+
+  const handleRestoreFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    try {
+      const text = await file.text()
+      const parsed: unknown = JSON.parse(text)
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        onShowNotice('Format file backup JSON tidak valid.')
+        return
+      }
+
+      const root = parsed as Record<string, unknown>
+      const source =
+        root.data && typeof root.data === 'object' && !Array.isArray(root.data)
+          ? (root.data as Record<string, unknown>)
+          : root
+
+      let restoredCount = 0
+      for (const [incomingKey, value] of Object.entries(source)) {
+        const targetKey = RESTORE_KEY_ALIASES[incomingKey]
+        if (!targetKey || value === undefined || value === null) continue
+        const serialized = typeof value === 'string' ? value : JSON.stringify(value)
+        window.localStorage.setItem(targetKey, serialized)
+        restoredCount += 1
+      }
+
+      if (restoredCount === 0) {
+        onShowNotice('Tidak ditemukan data FONDASIKU yang valid pada file JSON.')
+        return
+      }
+
+      onShowNotice('Data berhasil dipulihkan! Memuat ulang aplikasi...')
+      window.location.reload()
+    } catch {
+      onShowNotice('Gagal membaca file backup JSON.')
+    }
+  }
+
+  const handleExportCsv = () => {
+    try {
+      const raw = window.localStorage.getItem('fondasiku_mutasi')
+      const parsed: unknown = raw ? JSON.parse(raw) : []
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        onShowNotice('Belum ada data riwayat mutasi untuk diekspor.')
+        return
+      }
+
+      const headers = ['ID', 'Tanggal', 'Tipe', 'Kategori', 'Nominal', 'Dompet', 'Catatan']
+      const rows = parsed
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+        .map((item) =>
+          [
+            escapeCsvCell(item.id ?? ''),
+            escapeCsvCell(item.createdAt ?? ''),
+            escapeCsvCell(item.tipe ?? ''),
+            escapeCsvCell(item.kategori ?? ''),
+            escapeCsvCell(item.nominal ?? 0),
+            escapeCsvCell(item.walletNama ?? ''),
+            escapeCsvCell(item.catatan ?? ''),
+          ].join(','),
+        )
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n')
+      const dateTag = new Date().toISOString().slice(0, 10)
+      triggerFileDownload(csvContent, `fondasiku-riwayat-${dateTag}.csv`, 'text/csv;charset=utf-8')
+      onShowNotice('Riwayat mutasi berhasil diekspor ke CSV!')
+    } catch {
+      onShowNotice('Gagal mengekspor riwayat mutasi ke CSV.')
+    }
+  }
 
   const commitChange = (patch: Partial<ProfilKeuangan>) => {
     onUpdateProfil({
@@ -340,6 +484,41 @@ export function ProfileScreen({ profil, onUpdateProfil, onShowNotice }: ProfileS
           <span className="font-semibold text-[var(--text-muted)]">Total Alokasi (100%)</span>
           <span className="tabular-nums font-extrabold text-[var(--brick-blue)]">{formatRupiah(hasilSkala.totalTerhitung)}</span>
         </div>
+      </BrickCard>
+
+      {/* 4. MANAJEMEN DATA (BACKUP, RESTORE & EKSPOR CSV) */}
+      <BrickCard tone="surface" studs={3} className="p-4 pt-2.5 space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-[var(--brick-blue)] text-white">
+            <DatabaseIcon weight="fill" size={16} />
+          </span>
+          <div>
+            <h2 className="text-[15px] font-extrabold text-[var(--text-strong)]">Manajemen Data</h2>
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">Backup, pulihkan data lokal, atau ekspor mutasi</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <BrickButton variant="secondary" onClick={handleBackupJson} className="w-full">
+            <DownloadSimpleIcon weight="fill" size={18} />
+            <span>Backup Data (JSON)</span>
+          </BrickButton>
+          <BrickButton variant="yellow" onClick={() => restoreInputRef.current?.click()} className="w-full">
+            <UploadSimpleIcon weight="fill" size={18} />
+            <span>Restore Data (JSON)</span>
+          </BrickButton>
+        </div>
+        <BrickButton variant="surface" onClick={handleExportCsv} className="w-full">
+          <FileCsvIcon weight="fill" size={18} />
+          <span>Ekspor ke CSV (Riwayat Mutasi)</span>
+        </BrickButton>
+        <input
+          ref={restoreInputRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={handleRestoreFileChange}
+          className="hidden"
+          aria-label="Pilih file backup JSON FONDASIKU"
+        />
       </BrickCard>
 
       {/* MODAL KONFIRMASI KUSTOM SELESAIKAN TRANSISI */}
